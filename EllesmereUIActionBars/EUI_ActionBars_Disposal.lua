@@ -201,11 +201,16 @@ do
     -- the session (blocked SetShown and rejected secret cooldowns in combat,
     -- the gamepad bars' class flyout). Kept broadcasters need nothing added,
     -- and our dispatcher paints ExtraActionButton1 and the override bar.
+    -- 12.2 CHANGE [RefreshSpellAlert]: never on 12.2 either. A cooldown event
+    -- there runs Blizzard's spell alert code too, which would write its shared
+    -- alert table tainted, and once the seeding dispatch is tainted that code
+    -- raises on a secret cooldown.
     local function ApplyBroadcaster()
         local want = (_vehNeed or _extraNeed) and "full" or "off"
         -- Folded into `want` so the mode comparison below sees the change and
         -- re-applies; PLAYER_ENTERING_WORLD and the REGEN edges re-run this.
-        if want == "full" and (EllesmereUI.IS_FOREVER or CooldownsSecret()) then
+        if want == "full" and (EllesmereUI.IS_FOREVER or EllesmereUI.IS_122 == true
+            or CooldownsSecret()) then
             want = "off"
         end
         if want == _broadcasterMode then return end
